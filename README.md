@@ -9,6 +9,15 @@ price was checked and where it was read, and links out to the deal at the store.
 The usual price on a card is the store's list price as the deal page showed it when checked;
 Doorbuster did not verify an all-time low, and it has no price history to check one against.
 
+## What Doorbuster cannot know
+
+Doorbuster has no price history and no second store to compare against: the only prices it holds are
+the sale price and the list price a deal page showed when it was checked. So it can tell a steep
+discount from a thin one, and a vouched-for deal from an unvouched one, but it cannot prove a price is
+the lowest the product has ever sold for. The copy on every card and deal page says so, and no label
+claims an all-time low. A price-history feed or a second retailer's price for the same product would
+settle it; neither is reachable from this entry's sources.
+
 ## How the verdict is decided
 
 Two signals, both read from the deal page, and neither one alone:
