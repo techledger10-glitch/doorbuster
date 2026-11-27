@@ -41,23 +41,26 @@ function htmlUnescape(str) {
 const CATEGORY_RULES = [
   ['TV', ['tv', 'television', 'qled', 'oled', 'projector']],
   ['Laptop', ['laptop', 'macbook', 'notebook', 'chromebook']],
+  ['Tablet', ['tablet', 'ipad']],
   ['Desktop', ['desktop', 'tower', 'mini pc']],
   ['Monitor', ['monitor', 'display']],
-  ['Phone', ['iphone', 'galaxy s', 'pixel', 'phone']],
+  ['Phone', ['iphone', 'galaxy', 'pixel', 'phone', 'mobile', 'power bank', 'charger']],
   ['Headphones', ['headphone', 'earbud', 'airpod', 'headset']],
-  ['Audio', ['speaker', 'soundbar', 'receiver', 'turntable']],
-  ['Gaming', ['console', 'playstation', 'xbox', 'switch', 'controller', 'game']],
-  ['Camera', ['camera', 'lens', 'gopro', 'drone']],
+  ['Audio', ['speaker', 'soundbar', 'subwoofer', 'receiver', 'turntable']],
+  ['Gaming', ['console', 'playstation', 'xbox', 'nintendo', 'controller', 'video game', 'ps5', 'ps4', 'gaming mouse', 'gaming keyboard']],
+  ['Camera', ['camera', 'lens', 'gopro', 'drone', 'dji']],
   ['Storage', ['ssd', 'hdd', 'drive', 'microsd', 'nas']],
   ['Networking', ['router', 'mesh', 'wifi', 'modem']],
-  ['Smart Home', ['ring', 'nest', 'smart', 'alexa', 'doorbell', 'robot vacuum']],
-  ['Kitchen', ['air fryer', 'coffee', 'blender', 'pan', 'instant pot', 'griddle']],
-  ['Home', ['mattress', 'vacuum', 'bedding', 'furniture', 'towel', 'purifier']],
-  ['Tools', ['drill', 'impact', 'wrench', 'tool', 'saw', 'milwaukee', 'dewalt']],
-  ['Apparel', ['shoe', 'sneaker', 'jacket', 'hoodie', 'trainer', 'boot', 'legging']],
-  ['Beauty', ['serum', 'shampoo', 'skincare', 'perfume', 'makeup']],
-  ['Toys', ['lego', 'toy', 'doll', 'puzzle']],
-  ['Office', ['chair', 'desk', 'printer', 'ink', 'paper']]
+  ['Smart Home', ['smart', 'alexa', 'doorbell', 'robot vacuum', 'nest']],
+  ['Kitchen', ['air fryer', 'coffee', 'blender', 'pan', 'instant pot', 'griddle', 'cookware', 'mug', 'bottle', 'shake', 'protein', 'mixer', 'kettle']],
+  ['Home', ['mattress', 'vacuum', 'bedding', 'furniture', 'towel', 'purifier', 'light', 'lamp', 'heater', 'heating pad', 'fan', 'pillow', 'sheet', 'blanket', 'curtain', 'suncatcher', 'calendar', 'candle', 'organizer', 'vent', 'cleaner']],
+  ['Tools', ['drill', 'impact', 'wrench', 'tool', 'saw', 'milwaukee', 'dewalt', 'bosch', 'craftsman', 'laser', 'level', 'scraper', 'polisher', 'heat gun', 'solar']],
+  ['Apparel', ['shoe', 'sneaker', 'jacket', 'hoodie', 'trainer', 'boot', 'legging', 'shirt', 'pant', 'coat', 'sandal', 'sock', 'bra']],
+  ['Beauty', ['serum', 'shampoo', 'skincare', 'perfume', 'makeup', 'lotion', 'cream']],
+  ['Toys', ['lego', 'toy', 'doll', 'puzzle', 'advent calendar', 'bead', 'hot wheels']],
+  ['Sports', ['golf', 'vibration plate', 'power rack', 'fitness', 'exercise', 'bike', 'treadmill', 'dumbbell']],
+  ['Auto', ['running board', 'motorcycle', 'car cover', 'tire', 'dash cam']],
+  ['Office', ['chair', 'desk', 'printer', 'ink', 'paper', 'software', 'office 365', 'antivirus']]
 ];
 
 function categorize(title) {
@@ -66,7 +69,7 @@ function categorize(title) {
   const lower = title.toLowerCase();
   for (const [category, words] of CATEGORY_RULES) {
     for (const word of words) {
-      const re = new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z0-9])`, 'i');
+      const re = new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es)?(?=$|[^a-z0-9])`, 'i');
       if (re.test(lower)) return category;
     }
   }

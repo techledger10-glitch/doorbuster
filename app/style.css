@@ -541,6 +541,9 @@ select { padding-right: 26px; appearance: none; background-image: linear-gradien
   .detail-title { font-size: 25px; }
   .price-block .sale { font-size: 36px; }
   .search { flex-basis: 100%; }
+  /* the discount row is a single segmented control on a desktop; on a phone it wraps so no chip is cut */
+  .seg { display: flex; flex-wrap: wrap; width: 100%; border: 0; border-radius: 0; background: none; gap: 6px; }
+  .seg .chip { border: 1px solid var(--hairline); border-radius: 8px; }
 }
 
 .search-ico { color: var(--ink-faint); font-size: 17px; line-height: 1; transform: translateY(-1px); }
