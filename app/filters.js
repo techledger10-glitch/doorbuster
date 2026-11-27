@@ -1,7 +1,10 @@
+import { confidenceOf, CONFIDENCE_RANK } from './verdict.js';
+
 // Pure filter functions for Doorbuster. No DOM here: filterDeals takes the deals and the query and
 // returns what matched, so the same logic can be tested without a page.
 
 export const SORTS = [
+  ['evidence', 'Best evidence'],
   ['discount', 'Biggest discount'],
   ['price-asc', 'Lowest price'],
   ['price-desc', 'Highest price'],
@@ -21,7 +24,7 @@ export const MIN_DISCOUNTS = [
 // The query the controls hold: a search string, a set of categories, one store ('' for all),
 // a minimum discount in percent and a sort key.
 export function emptyQuery() {
-  return { search: '', categories: new Set(), store: '', minDiscount: 0, sort: 'discount' };
+  return { search: '', categories: new Set(), store: '', minDiscount: 0, sort: 'evidence' };
 }
 
 export function isFiltered(query) {
@@ -30,7 +33,7 @@ export function isFiltered(query) {
     query.categories.size > 0 ||
     query.store ||
     query.minDiscount > 0 ||
-    query.sort !== 'discount',
+    query.sort !== 'evidence',
   );
 }
 
@@ -54,11 +57,15 @@ export function filterDeals(deals, query) {
     return true;
   });
   const sorted = [...list];
+  const rank = (deal) => CONFIDENCE_RANK[confidenceOf(deal).label] ?? 0;
   switch (query.sort) {
     case 'price-asc': sorted.sort((a, b) => a.salePrice - b.salePrice); break;
     case 'price-desc': sorted.sort((a, b) => b.salePrice - a.salePrice); break;
     case 'checked': sorted.sort((a, b) => Date.parse(b.checkedAt) - Date.parse(a.checkedAt)); break;
     case 'score': sorted.sort((a, b) => (b.dealScore ?? 0) - (a.dealScore ?? 0)); break;
+    case 'evidence':
+      sorted.sort((a, b) => rank(b) - rank(a) || b.discount - a.discount);
+      break;
     default: sorted.sort((a, b) => b.discount - a.discount || b.dealScore - a.dealScore); break;
   }
   return sorted;
@@ -71,7 +78,7 @@ export function activeFilters(query) {
   for (const category of [...query.categories].sort()) out.push({ kind: 'category', label: category, value: category });
   if (query.store) out.push({ kind: 'store', label: query.store, value: query.store });
   if (query.minDiscount > 0) out.push({ kind: 'minDiscount', label: `${query.minDiscount}%+ off`, value: query.minDiscount });
-  if (query.sort !== 'discount') {
+  if (query.sort !== 'evidence') {
     const sort = SORTS.find(([key]) => key === query.sort);
     out.push({ kind: 'sort', label: `sorted: ${sort ? sort[1] : query.sort}`, value: query.sort });
   }

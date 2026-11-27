@@ -34,8 +34,10 @@ export function communityOf(deal) {
   const detail = voted
     ? `${score} points and ${Number.isFinite(comments) ? comments : 0} comments on Slickdeals`
     : 'no votes on Slickdeals yet';
-  if (voted && score >= 100 && comments >= 20) return { label: 'Well received', tone: 'good', detail };
-  if (voted && score >= 30) return { label: 'Some interest', tone: 'warm', detail };
+  // Slickdeals' front page is pre-filtered: every deal there already scores well (90-154 on this board),
+  // so the useful bar is the top of that range, not an absolute 30 or 100.
+  if (voted && score >= 130 && comments >= 120) return { label: 'Well received', tone: 'good', detail };
+  if (voted && score >= 110) return { label: 'Some interest', tone: 'warm', detail };
   if (voted) return { label: 'Little interest yet', tone: 'mild', detail };
   return { label: 'No votes yet', tone: 'mild', detail };
 }
@@ -44,6 +46,16 @@ export function communityOf(deal) {
 // The two signals read together: the discount against the list price, and whether the crowd vouched
 // for the deal. A steep discount nobody vouched for is not called a true low, and an inflated list
 // price proves nothing whatever the votes say.
+// CONFIDENCE_RANK orders the combined labels for the "Best evidence" sort: the top of the board is what
+// two signals agree on, the bottom what neither does.
+export const CONFIDENCE_RANK = {
+  'Looks like a true low': 5,
+  'A solid deal, well received': 4,
+  'A modest saving': 3,
+  'Steep, but unproven': 2,
+  Unproven: 1,
+};
+
 export function confidenceOf(deal) {
   const v = verdictOf(deal);
   const c = communityOf(deal);

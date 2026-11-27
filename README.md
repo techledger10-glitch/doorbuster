@@ -7,9 +7,23 @@ product, the store, both prices, the discount, a verdict on whether it is really
 price was checked and where it was read, and links out to the deal at the store.
 
 The usual price on a card is the store's list price as the deal page showed it when checked;
-Doorbuster did not verify an all-time low. When a list price is more than four times the sale price
-the verdict says "Check the list" instead of calling it a true low, because such a list may be
-inflated.
+Doorbuster did not verify an all-time low, and it has no price history to check one against.
+
+## How the verdict is decided
+
+Two signals, both read from the deal page, and neither one alone:
+
+1. **The discount against the list price.** Under 10% is thin, 20% solid, 35% strong, 50% steep. When
+   the list price is more than four times the sale price the list itself looks inflated, so the verdict
+   says "Check the list" and the discount is not treated as evidence of anything.
+2. **The crowd's vote.** Slickdeals carries a deal score and a comment count on each deal page. The front
+   page is pre-filtered — every deal on this board scores between 90 and 154 — so "well received" sits at
+   the top of that range (130 points and 120 comments), not at an absolute 30 or 100.
+
+Read together they give the label shown on each card and, with its reason, in "Why this verdict" on the
+deal page: **Looks like a true low** (steep and vouched for), **Steep, but unproven** (steep and nobody
+vouched), **Unproven** (the list looks inflated), **A solid deal, well received**, **A modest saving**.
+The board opens sorted by that evidence, not by the biggest number in the badge.
 
 [![make.fun · black-friday-deal-finder-01](https://make.fun/badge/black-friday-deal-finder-01.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 [![rank](https://make.fun/badge/black-friday-deal-finder-01/techledger10-glitch/doorbuster/rank.svg)](https://make.fun/bounty/black-friday-deal-finder-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
@@ -57,7 +71,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/app, out/scre
 - `app/style.css` — the whole design: tokens, layout, cards, controls, phone layout
 - `app/app.js` — bootstrap: the deal store, the controls, render and router wiring
 - `app/filters.js` — pure filter functions (`filterDeals` and friends), no DOM
-- `app/verdict.js` — pure verdict functions (`verdictOf`, `minutesAgo`): the honest deal signal
+- `app/verdict.js` — pure verdict functions (`verdictOf`, `communityOf`, `confidenceOf`, `minutesAgo`): the honest deal signal
 - `app/render.js` — DOM only: `renderDeals`, `renderStats`, `renderDetail`
 - `app/router.js` — hash routes `#/` and `#/deal/<id>`
 - `app/data/deals.js` — the deals (`DEALS`, `CHECKED_AT`, `SOURCES`), generated from the harvest
