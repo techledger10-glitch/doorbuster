@@ -24,6 +24,45 @@ const TONES = {
   'Check the list': 'caution',
 };
 
+// communityOf(deal) -> { label, tone, detail }
+// The Slickdeals deal page carries a community score and a comment count: an independent signal that
+// the crowd thinks the price is worth it. It is a vote on the deal, not a price history.
+export function communityOf(deal) {
+  const score = Number(deal.dealScore);
+  const comments = Number(deal.comments);
+  const voted = Number.isFinite(score) && score > 0;
+  const detail = voted
+    ? `${score} points and ${Number.isFinite(comments) ? comments : 0} comments on Slickdeals`
+    : 'no votes on Slickdeals yet';
+  if (voted && score >= 100 && comments >= 20) return { label: 'Well received', tone: 'good', detail };
+  if (voted && score >= 30) return { label: 'Some interest', tone: 'warm', detail };
+  if (voted) return { label: 'Little interest yet', tone: 'mild', detail };
+  return { label: 'No votes yet', tone: 'mild', detail };
+}
+
+// confidenceOf(deal) -> { label, tone, reason }
+// The two signals read together: the discount against the list price, and whether the crowd vouched
+// for the deal. A steep discount nobody vouched for is not called a true low, and an inflated list
+// price proves nothing whatever the votes say.
+export function confidenceOf(deal) {
+  const v = verdictOf(deal);
+  const c = communityOf(deal);
+  if (v.label === 'Check the list') {
+    return { label: 'Unproven', tone: 'caution', reason: 'The list price looks inflated, so the size of the discount proves nothing. Compare it at the store.' };
+  }
+  const steep = v.label === 'Steep' || v.label === 'Strong';
+  if (steep && c.label === 'Well received') {
+    return { label: 'Looks like a true low', tone: 'good', reason: 'A steep discount and the Slickdeals crowd backs it. Doorbuster has no price history, so compare at the store before you buy.' };
+  }
+  if (steep) {
+    return { label: 'Steep, but unproven', tone: 'caution', reason: 'A steep discount that the Slickdeals crowd has not vouched for yet. Check the price elsewhere before you buy.' };
+  }
+  if (c.label === 'Well received') {
+    return { label: 'A solid deal, well received', tone: 'warm', reason: 'A moderate discount that the Slickdeals crowd backs. Compare at the store before you buy.' };
+  }
+  return { label: 'A modest saving', tone: 'warm', reason: 'A small discount against the list price, and little or no crowd backing. Worth a look, not a rush.' };
+}
+
 export function money(amount) {
   return '$' + Number(amount).toLocaleString('en-US', {
     minimumFractionDigits: 2,

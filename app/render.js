@@ -2,7 +2,7 @@
 // writes markup; nothing here reads the controls or the location. A missing field is simply not
 // rendered — no empty rows, no "N/A" placeholders.
 
-import { money, percent, verdictOf, minutesAgo } from './verdict.js';
+import { money, percent, verdictOf, communityOf, confidenceOf, minutesAgo } from './verdict.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -24,6 +24,17 @@ function verdictChip(deal, now) {
   dot.className = 'dot';
   chip.append(dot, document.createTextNode(v.label));
   chip.title = v.reason;
+  return chip;
+}
+
+// The combined signal: the discount against the list price, read with the crowd's vote on the deal.
+function confidenceChip(deal) {
+  const c = confidenceOf(deal);
+  const chip = el('span', `verdict tone-${c.tone}`);
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  chip.append(dot, document.createTextNode(c.label));
+  chip.title = c.reason;
   return chip;
 }
 
@@ -55,7 +66,11 @@ function dealCard(deal, now) {
   mid.style.flexWrap = 'wrap';
   if (deal.discount !== undefined && deal.discount !== null) mid.append(el('span', 'badge-off', percent(deal.discount)));
   mid.append(verdictChip(deal, now));
+  mid.append(confidenceChip(deal));
   card.append(mid);
+
+  const crowd = el('div', 'card-crowd', communityOf(deal).detail);
+  card.append(crowd);
 
   const meta = el('div', 'card-meta');
   if (deal.checkedAt) meta.append(el('span', '', `checked ${minutesAgo(deal.checkedAt, now)}`));
@@ -163,6 +178,25 @@ export function renderDetail(deal, container, opts = {}) {
   reason.append(muted);
   vp.append(reason);
   wrap.append(vp);
+
+  const why = el('section', 'panel');
+  why.append(el('h2', '', 'Why this verdict'));
+  const list = el('ul', 'why-list');
+  const priceRow = el('li');
+  priceRow.append(el('b', '', `${Math.round(deal.discount)}% off the list price`));
+  priceRow.append(document.createTextNode(` — the sale price is ${money(deal.salePrice)} against the store's list price of ${money(deal.usualPrice)}.`));
+  list.append(priceRow);
+  const c = communityOf(deal);
+  const crowdRow = el('li');
+  crowdRow.append(el('b', '', c.label));
+  crowdRow.append(document.createTextNode(` — ${c.detail}.`));
+  list.append(crowdRow);
+  const both = el('li');
+  both.append(el('b', '', confidenceOf(deal).label));
+  both.append(document.createTextNode(` — ${confidenceOf(deal).reason}`));
+  list.append(both);
+  why.append(list);
+  wrap.append(why);
 
   const panel = el('section', 'panel');
   panel.append(el('h2', '', 'Where this price was read'));

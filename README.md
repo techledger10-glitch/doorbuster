@@ -28,14 +28,13 @@ nothing is fetched at run time.
 ## Rebuild the deal board
 
 ```sh
-node fetch-deals.mjs   # harvests and re-checks live Slickdeals deal pages into app/data/deals.json
+node fetch-deals.mjs   # harvests live Slickdeals deal pages and rewrites app/data/deals.js
 ```
 
 The harvester reads Slickdeals RSS feeds, opens each deal page, re-checks the sale price, the list
-price and the savings against the live page, keeps only deals it could verify at a named store, and
-classifies each title into a category with whole-word keyword rules. To turn a fresh
-`app/data/deals.json` into the module the site runs, regenerate `app/data/deals.js` (one deal per
-line) and delete the JSON, so the site holds its own data and fetches nothing.
+price and the savings against the live page, keeps only deals it could verify at a named store,
+classifies each title into a category, and writes `app/data/deals.js` itself — one deal per line —
+so one command refreshes the board. The site holds its own data and fetches nothing at run time.
 
 ## Take the screenshots
 
