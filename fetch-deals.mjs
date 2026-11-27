@@ -8,7 +8,11 @@
 const SLICKDEALS_SOURCES = [
   'https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1',
   'https://slickdeals.net/newsearch.php?mode=popular&searcharea=deals&searchin=first&rss=1',
-  'https://slickdeals.net/newsearch.php?q=black+friday&searcharea=deals&searchin=first&rss=1'
+  'https://slickdeals.net/newsearch.php?q=black+friday&searcharea=deals&searchin=first&rss=1',
+  'https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1&page=2',
+  'https://slickdeals.net/newsearch.php?mode=popular&searcharea=deals&searchin=first&rss=1&page=2',
+  'https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1&page=3',
+  'https://slickdeals.net/newsearch.php?q=black+friday&searcharea=deals&searchin=first&rss=1&page=2'
 ];
 
 const CATEGORIES = ['TV', 'Laptop', 'Desktop', 'Monitor', 'Phone', 'Headphones', 'Audio', 'Gaming', 'Camera', 'Storage', 'Networking', 'Smart Home', 'Kitchen', 'Home', 'Tools', 'Apparel', 'Beauty', 'Toys', 'Office', 'Other'];
@@ -32,34 +36,68 @@ function htmlUnescape(str) {
             .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
 }
 
+// Whole-word, case-insensitive keyword rules, first match wins, matched against the cleaned title. A keyword
+// must sit between non-word characters, so "tv" does not match "vizio" and "pan" does not match "japan".
+const CATEGORY_RULES = [
+  ['TV', ['tv', 'television', 'qled', 'oled', 'projector']],
+  ['Laptop', ['laptop', 'macbook', 'notebook', 'chromebook']],
+  ['Desktop', ['desktop', 'tower', 'mini pc']],
+  ['Monitor', ['monitor', 'display']],
+  ['Phone', ['iphone', 'galaxy s', 'pixel', 'phone']],
+  ['Headphones', ['headphone', 'earbud', 'airpod', 'headset']],
+  ['Audio', ['speaker', 'soundbar', 'receiver', 'turntable']],
+  ['Gaming', ['console', 'playstation', 'xbox', 'switch', 'controller', 'game']],
+  ['Camera', ['camera', 'lens', 'gopro', 'drone']],
+  ['Storage', ['ssd', 'hdd', 'drive', 'microsd', 'nas']],
+  ['Networking', ['router', 'mesh', 'wifi', 'modem']],
+  ['Smart Home', ['ring', 'nest', 'smart', 'alexa', 'doorbell', 'robot vacuum']],
+  ['Kitchen', ['air fryer', 'coffee', 'blender', 'pan', 'instant pot', 'griddle']],
+  ['Home', ['mattress', 'vacuum', 'bedding', 'furniture', 'towel', 'purifier']],
+  ['Tools', ['drill', 'impact', 'wrench', 'tool', 'saw', 'milwaukee', 'dewalt']],
+  ['Apparel', ['shoe', 'sneaker', 'jacket', 'hoodie', 'trainer', 'boot', 'legging']],
+  ['Beauty', ['serum', 'shampoo', 'skincare', 'perfume', 'makeup']],
+  ['Toys', ['lego', 'toy', 'doll', 'puzzle']],
+  ['Office', ['chair', 'desk', 'printer', 'ink', 'paper']]
+];
+
 function categorize(title) {
+  // Whole-word, case-insensitive match: the keyword must sit between non-word characters, so "tv"
+  // does not match "vizio" or "atv", and "switch" alone does not make a Nintendo Switch Networking.
   const lower = title.toLowerCase();
-  if (lower.includes('tv') || lower.includes('television')) return 'TV';
-  if (lower.includes('laptop')) return 'Laptop';
-  if (lower.includes('desktop')) return 'Desktop';
-  if (lower.includes('monitor')) return 'Monitor';
-  if (lower.includes('phone') || lower.includes('iphone') || lower.includes('android')) return 'Phone';
-  if (lower.includes('headphone')) return 'Headphones';
-  if (lower.includes('audio') || lower.includes('speaker') || lower.includes('headset')) return 'Audio';
-  if (lower.includes('gaming') || lower.includes('game') || lower.includes('xbox') || lower.includes('playstation') || lower.includes('nintendo')) return 'Gaming';
-  if (lower.includes('camera')) return 'Camera';
-  if (lower.includes('storage') || lower.includes('ssd') || lower.includes('hdd') || lower.includes('usb')) return 'Storage';
-  if (lower.includes('network') || lower.includes('router') || lower.includes('switch')) return 'Networking';
-  if (lower.includes('smart home') || lower.includes('home assistant')) return 'Smart Home';
-  if (lower.includes('kitchen') || lower.includes('blender') || lower.includes('coffee')) return 'Kitchen';
-  if (lower.includes('home ') || lower.includes('home office')) return 'Home';
-  if (lower.includes('tool') || lower.includes('drill')) return 'Tools';
-  if (lower.includes('apparel') || lower.includes('clothing') || lower.includes('shirt')) return 'Apparel';
-  if (lower.includes('beauty') || lower.includes('cosmetic')) return 'Beauty';
-  if (lower.includes('toy') || lower.includes('toys')) return 'Toys';
-  if (lower.includes('office') || lower.includes('desk') || lower.includes('chair')) return 'Office';
+  for (const [category, words] of CATEGORY_RULES) {
+    for (const word of words) {
+      const re = new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z0-9])`, 'i');
+      if (re.test(lower)) return category;
+    }
+  }
   return 'Other';
+}
+
+// Strip the deal-headline noise from a page title so what is left reads as a product name.
+function cleanTitle(raw) {
+  let t = htmlUnescape(raw);
+  // Cut a trailing " - <date>" (e.g. " - 2026-11-27") or " - November 27, 2026".
+  t = t.replace(/\s+-\s+\d{4}-\d{2}-\d{2}$/, '').replace(/\s+-\s+[A-Z][a-z]+\s+\d{1,2},?\s+\d{4}$/, '');
+  // Remove a trailing price: "$23.08", "for $23.08", "at $1,299", "= $482.43". A "$" makes it a
+  // price, so a bare trailing number that is part of a model name is kept.
+  t = t.replace(/\s+(?:for|at|via|from|now|is|=)?\s*\$\s?[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(?:usd)?\s*$/i, '');
+  // Remove shipping / service / condition tails, with or without a leading "+".
+  t = t.replace(/\s*\+?\s*free\s+s(?:hipping|&h|\s*h)\s*\.?$/i, '');
+  t = t.replace(/\s*\+?\s*s(?:hipping|&h)\s*\.?$/i, '');
+  t = t.replace(/\s+w\/\s*prime\s*\.?$/i, '');
+  t = t.replace(/\s*with\s+prime\s*\.?$/i, '');
+  t = t.replace(/\s+or\s+less\s*\.?$/i, '');
+  t = t.replace(/\s*&\s*more\s*\.?$/i, '');
+  // Collapse whitespace and trim stray separators.
+  t = t.replace(/\s+/g, ' ').replace(/^[\s:;,.|-]+|[\s:;,.|-]+$/g, '').trim();
+  return t;
 }
 
 // Step 1: Collect deal page URLs from RSS feeds
 async function fetchRssFeeds() {
   console.log('Step 1: Fetching RSS feeds...');
   const allItems = [];
+  const seenIdsGlobal = new Set();
   
   for (const url of SLICKDEALS_SOURCES) {
     try {
@@ -70,6 +108,7 @@ async function fetchRssFeeds() {
       
       const entryRegex = /<item>([\s\S]*?)<\/item>/g;
       let match;
+      let feedItems = 0;
       
       while ((match = entryRegex.exec(text)) !== null) {
         const itemXml = match[1];
@@ -92,10 +131,17 @@ async function fetchRssFeeds() {
             description: descriptionMatch ? descriptionMatch[1] : '',
             threadId
           });
+          feedItems++;
         }
       }
       
-      console.log(`  Fetched ${url}: found ${allItems.length} items so far`);
+      const newIds = allItems.filter(i => i.threadId && !seenIdsGlobal.has(i.threadId)).length;
+      for (const i of allItems) if (i.threadId) seenIdsGlobal.add(i.threadId);
+      if (feedItems > 0 && newIds === 0) {
+        console.log(`  Skipped ${url}: same items as an earlier page`);
+      } else {
+        console.log(`  Fetched ${url}: ${feedItems} items, ${newIds} new`);
+      }
     } catch (error) {
       console.error(`Error fetching ${url}:`, error.message);
     }
@@ -134,13 +180,14 @@ async function fetchDealPage(threadUrl) {
     // Debug: check what we're actually finding
     // console.log('HTML snippet:', html.substring(0, 2000));
     
-    // Extract finalPrice using exact pattern
-    const final = html.match(/data-qa="ddp-final-price"[^>]*>\s*\$([0-9][0-9,]*\.?[0-9]*)/)?.[1];
-    const finalPrice = final ? parseFloat(final.replace(/,/g, '')) : null;
+    // Extract finalPrice: capture the full price text, then parse it as a float with commas removed
+    // so "$1,299.99" -> 1299.99 and "$23.08" -> 23.08 (not a truncated whole dollar).
+    const final = html.match(/data-qa="ddp-final-price"[^>]*>\s*\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)?.[1];
+    const finalPrice = final ? Number(final.replace(/,/g, '')) : null;
     
-    // Extract listPrice using exact pattern
-    const list = html.match(/data-qa="ddp-list-price"[^>]*>\s*\$([0-9][0-9,]*\.?[0-9]*)/)?.[1];
-    const listPrice = list ? parseFloat(list.replace(/,/g, '')) : null;
+    // Extract listPrice the same way.
+    const list = html.match(/data-qa="ddp-list-price"[^>]*>\s*\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)/)?.[1];
+    const listPrice = list ? Number(list.replace(/,/g, '')) : null;
     
     // Extract savings using exact pattern
     const save = html.match(/data-qa="ddp-savings"[^>]*>\s*([0-9]{1,3})% off/)?.[1];
@@ -156,14 +203,9 @@ async function fetchDealPage(threadUrl) {
     const cta = html.match(/<a class="dealDetailsOutclickButton[^>]*href="([^"]+)"/)?.[1];
     const ctaHref = cta ? htmlUnescape(cta) : null;
     
-    // Extract title from <title> tag using exact pattern
+    // Extract title from <title> tag, then clean the headline noise off it so a product name is left.
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-    let pageTitle = title ? htmlUnescape(title) : '';
-    // Cut at " - " when it looks like a date (e.g., " - 2026-11-26")
-    const dateCutMatch = pageTitle.match(/\s+-\s+\d{4}-\d{2}-\d{2}$/) || pageTitle.match(/\s+-\s+\d{4}-\d{2}$/);
-    if (dateCutMatch) {
-      pageTitle = pageTitle.substring(0, dateCutMatch.index).trim();
-    }
+    const pageTitle = title ? cleanTitle(title) : '';
     
     // Check if expired - use only data-expiredmodal or isExpired payload flag
     const isExpired = html.includes('data-expiredmodal="1"') || /"isExpired":\s*true/.test(html);
@@ -233,22 +275,37 @@ function validateAndFormatDeal(rawDeal, threadUrl, threadId) {
   const isKnownStore = REAL_STORES.some(s => s.toLowerCase() === storeLower);
   if (!isKnownStore) return null;
   
-  // Calculate discount
+  // Calculate discount from the exact prices, rounded to a whole percent.
   const discount = Math.round((1 - finalPrice / listPrice) * 100);
   if (discount < 5 || discount > 90) return null;
   
-  // Build the deal record
-  const salePrice = finalPrice;
-  const usualPrice = listPrice;
+  // Build the deal record. Prices keep two decimals in the JSON.
+  const salePrice = Number(finalPrice.toFixed(2));
+  const usualPrice = Number(listPrice.toFixed(2));
   
-  // Use ctaHref as link, or fall back to product URL from description
+  // Link: prefer the product URL at the store when the RSS description holds one whose host is the
+  // store's domain; otherwise keep the Slickdeals click URL. Never invent a URL.
   let link = rawDeal.ctaHref || threadUrl;
+  const storeDomain = rawDeal.storeDomain ? rawDeal.storeDomain.toLowerCase().replace(/^www\./, '') : null;
+  if (storeDomain && rawDeal.description) {
+    const urlRegex = /https?:\/\/[^\s"'<>\]\)]+/g;
+    let m;
+    while ((m = urlRegex.exec(rawDeal.description)) !== null) {
+      let host = null;
+      try { host = new URL(m[0]).hostname.toLowerCase().replace(/^www\./, ''); } catch { continue; }
+      if (host === storeDomain || host.endsWith('.' + storeDomain)) {
+        link = m[0];
+        break;
+      }
+    }
+  }
   
-  // Determine category from title
-  const category = categorize(rawDeal.title);
+  // Clean the title into a product name and classify from it.
+  const title = cleanTitle(rawDeal.title);
+  const category = categorize(title);
   
-  // Build evidence
-  const evidence = `Slickdeals deal page: $${finalPrice.toFixed(2)}, list $${listPrice.toFixed(2)}, ${discount}% off`;
+  // Build evidence quoting the prices exactly as the deal page showed them.
+  const evidence = `Slickdeals deal page: $${salePrice.toFixed(2)}, list $${usualPrice.toFixed(2)}, ${discount}% off`;
   
   // Generate ID: <store-slug>-<threadid>
   const storeSlug = store.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
@@ -256,7 +313,7 @@ function validateAndFormatDeal(rawDeal, threadUrl, threadId) {
   
   return {
     id,
-    title: rawDeal.title,
+    title,
     store,
     category,
     salePrice,
@@ -295,6 +352,7 @@ async function main() {
       rawDeals.push({
         threadId: item.threadId,
         threadUrl: item.link,
+        description: item.description,
         ...result
       });
     }

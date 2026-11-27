@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Doorbuster — Black Friday, checked. Real Black Friday deals read on live deal pages, with the store, sale price, list price, discount and the time each price was checked.">
+<title>Doorbuster — Black Friday, checked</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32'%3E%3Cpath d='M4 4h12l12 12-12 12L4 16z' fill='%23b8321f'/%3E%3Ccircle cx='10' cy='10' r='2.4' fill='%23faf8f4'/%3E%3C/svg%3E">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to the deals</a>
+
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <a class="brand" href="#/" aria-label="Doorbuster home">
+      <svg class="tag-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <path d="M3.5 3.5h11.6L28.5 16 15.1 28.5 3.5 16.9z" fill="currentColor"/>
+        <circle cx="10" cy="10" r="2.5" fill="var(--paper)"/>
+      </svg>
+      <span class="brand-name">Doorbuster</span>
+    </a>
+    <p class="tagline">Black Friday, checked.</p>
+    <p class="stats" id="stats" aria-live="polite"></p>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="controls" id="controls" aria-label="Deal filters"></section>
+  <p class="results-line" id="results" aria-live="polite"></p>
+  <section class="grid" id="grid" aria-label="Deals"></section>
+  <section id="detail" hidden></section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="rule"></div>
+    <p class="foot-note" id="foot-note"></p>
+    <p class="foot-fine">Every deal above was read on a live Slickdeals deal page by Doorbuster's harvester, which recorded the sale price, the store's list price and the time it was checked. The "usual price" is the store's list price as that deal page showed it when checked; Doorbuster did not verify an all-time low, and a big discount off a list price can mean the list was inflated — compare at the store before you buy.</p>
+  </div>
+</footer>
+</body>
+</html>

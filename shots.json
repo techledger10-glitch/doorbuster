@@ -1,0 +1,37 @@
+[
+  {
+    "file": "1-deals.png",
+    "path": "#/",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  {
+    "file": "2-filtered.png",
+    "path": "#/",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "note": "search \"macbook\", Laptop chip, 10%+ discount"
+  },
+  {
+    "file": "3-deal.png",
+    "path": "#/deal/walmart-20415351",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "note": "detail page of the biggest discount on the board (walmart-20415351)"
+  },
+  {
+    "file": "4-phone.png",
+    "path": "#/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "note": "the list at a phone size"
+  }
+]
