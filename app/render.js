@@ -227,6 +227,7 @@ export function renderDetail(deal, container, opts = {}) {
     const parts = [];
     if (deal.dealScore != null) parts.push(`deal score ${deal.dealScore}`);
     if (deal.comments != null) parts.push(`${deal.comments} comments on the deal page`);
+    parts.push('the button opens the store through Slickdeals\u2019 link');
     ctaRow.append(el('span', 'cta-note', parts.join(' · ')));
   }
   wrap.append(ctaRow);

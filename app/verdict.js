@@ -1,10 +1,10 @@
 // The honest "is this really a deal" signal. Pure functions, no DOM.
 //
-// A deal's usual price is the store's list price as the Slickdeals deal page showed it when the price
-// was checked. Doorbuster did not verify an all-time low, so the verdict only says how steep the
-// discount against that list price is — and it says so in words. When the list price is more than
-// four times the sale price, the list itself looks inflated, and the verdict says to check it
-// instead of calling the deal a true low.
+// Two signals, both read from the deal page, and neither is proof of a low price: how steep the
+// discount against the store's list price is, and what the Slickdeals crowd made of the deal (its
+// score and comment count). When the list price is more than four times the sale price the list
+// itself looks inflated, and the verdict says to check it instead of reading the discount as savings.
+// Doorbuster has no price history, so no label claims an all-time low.
 
 export const CAUTION_RATIO = 4;
 
@@ -49,7 +49,7 @@ export function communityOf(deal) {
 // CONFIDENCE_RANK orders the combined labels for the "Best evidence" sort: the top of the board is what
 // two signals agree on, the bottom what neither does.
 export const CONFIDENCE_RANK = {
-  'Looks like a true low': 5,
+  'Steep, crowd agrees': 5,
   'A solid deal, well received': 4,
   'A modest saving': 3,
   'Steep, but unproven': 2,
@@ -64,7 +64,7 @@ export function confidenceOf(deal) {
   }
   const steep = v.label === 'Steep' || v.label === 'Strong';
   if (steep && c.label === 'Well received') {
-    return { label: 'Looks like a true low', tone: 'good', reason: 'A steep discount and the Slickdeals crowd backs it. Doorbuster has no price history, so compare at the store before you buy.' };
+    return { label: 'Steep, crowd agrees', tone: 'good', reason: 'A steep discount against the list price, and the Slickdeals crowd backs the deal. That is not proof of a low price: Doorbuster has no price history, so compare at the store before you buy.' };
   }
   if (steep) {
     return { label: 'Steep, but unproven', tone: 'caution', reason: 'A steep discount that the Slickdeals crowd has not vouched for yet. Check the price elsewhere before you buy.' };

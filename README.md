@@ -21,7 +21,7 @@ Two signals, both read from the deal page, and neither one alone:
    the top of that range (130 points and 120 comments), not at an absolute 30 or 100.
 
 Read together they give the label shown on each card and, with its reason, in "Why this verdict" on the
-deal page: **Looks like a true low** (steep and vouched for), **Steep, but unproven** (steep and nobody
+deal page: **Steep, crowd agrees** (a steep discount the crowd backs — still not proof of a low price, because there is no price history), **Steep, but unproven** (steep and nobody
 vouched), **Unproven** (the list looks inflated), **A solid deal, well received**, **A modest saving**.
 The board opens sorted by that evidence, not by the biggest number in the badge.
 
